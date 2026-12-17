@@ -1,0 +1,10 @@
+{
+  "name": "Card Vault - Private Sports Card Collection",
+  "short_name": "Card Vault",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "A private shared sports card collection vault.",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

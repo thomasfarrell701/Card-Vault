@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Card Vault">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>Card Vault</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <div class="brand-mark">CV</div>
+    <p class="eyebrow">YOUR PRIVATE COLLECTION</p>
+    <h1>Card Vault</h1>
+    <p class="muted intro">One shared collection. Two phones. Your cards, organized.</p>
+    <form id="loginForm" class="panel login-panel">
+      <label>Email<input id="email" type="email" autocomplete="username" required placeholder="Your shared login email"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Password"></label>
+      <button class="primary full" type="submit">Sign in</button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+    <p class="tiny muted">First, complete the setup in README.txt. Your shared login is created once in Supabase.</p>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <header class="topbar">
+      <div><div class="eyebrow">PRIVATE COLLECTION</div><div class="brand-title">CARD VAULT</div></div>
+      <button id="signOut" class="ghost small">Sign out</button>
+    </header>
+
+    <main>
+      <section class="summary-grid">
+        <div class="summary-card total-card">
+          <div class="summary-label">ESTIMATED COLLECTION VALUE</div>
+          <div id="totalValue" class="summary-value">$0.00</div>
+          <div id="cardCount" class="summary-note">0 cards in your vault</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">TOP CARD</div>
+          <div id="topValue" class="summary-value small-value">—</div>
+          <div class="summary-note">Highest entered value</div>
+        </div>
+      </section>
+
+      <section class="action-row">
+        <button id="addCard" class="primary"><span>＋</span> Add a card</button>
+        <button id="exportBtn" class="secondary">Export backup</button>
+      </section>
+
+      <section class="filters panel">
+        <div class="section-head"><h2>Your collection</h2><span id="shownCount" class="pill">0 cards</span></div>
+        <input id="search" class="search" type="search" placeholder="Search player, team, set, year…">
+        <div class="filter-row">
+          <select id="sportFilter" aria-label="Filter by sport">
+            <option value="">All sports</option><option>Baseball</option><option>Basketball</option><option>Football</option><option>Hockey</option><option>Soccer</option><option>Other</option>
+          </select>
+          <select id="sortBy" aria-label="Sort collection">
+            <option value="value">Highest value</option><option value="newest">Recently added</option><option value="player">Player A–Z</option><option value="year">Year</option><option value="team">Team A–Z</option>
+          </select>
+        </div>
+      </section>
+
+      <section id="cardsGrid" class="cards-grid"></section>
+      <div id="emptyState" class="empty panel">
+        <div class="empty-icon">▧</div><h2>Your vault is empty</h2>
+        <p class="muted">Add your first card. Photograph the front and back, then fill in what you know.</p>
+        <button class="primary" id="emptyAdd">Scan your first card</button>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="navCollection"><span>▦</span>Collection</button>
+      <button class="nav-item" id="navAdd"><span>＋</span>Scan card</button>
+      <button class="nav-item" id="navBackup"><span>⇩</span>Backup</button>
+    </nav>
+  </div>
+
+  <dialog id="cardDialog">
+    <form id="cardForm" class="dialog-content">
+      <div class="dialog-head"><div><p class="eyebrow">CARD DETAILS</p><h2 id="dialogTitle">Add a card</h2></div><button type="button" class="close" id="closeDialog">×</button></div>
+      <input type="hidden" id="cardId">
+      <div class="photo-pickers">
+        <label class="photo-picker"><span id="frontPreview" class="photo-preview">＋</span><b>Front photo</b><small>Take photo or choose</small><input id="frontFile" type="file" accept="image/*" capture="environment"></label>
+        <label class="photo-picker"><span id="backPreview" class="photo-preview">＋</span><b>Back photo</b><small>Optional</small><input id="backFile" type="file" accept="image/*" capture="environment"></label>
+      </div>
+      <div class="form-grid">
+        <label class="wide">Player name *<input id="player" required placeholder="e.g. Michael Jordan"></label>
+        <label>Sport<select id="sport"><option>Baseball</option><option>Basketball</option><option>Football</option><option>Hockey</option><option>Soccer</option><option>Other</option></select></label>
+        <label>Team<input id="team" placeholder="e.g. Chicago Bulls"></label>
+        <label>Year<input id="year" inputmode="numeric" placeholder="e.g. 1996"></label>
+        <label>Manufacturer<input id="manufacturer" placeholder="Topps, Panini…"></label>
+        <label>Set / series<input id="setName" placeholder="Prizm, Chrome…"></label>
+        <label>Card number<input id="cardNumber" placeholder="#123"></label>
+        <label>Estimated value ($)<input id="value" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        <label>Condition<select id="condition"><option value="">Not entered</option><option>Raw - Near Mint</option><option>Raw - Excellent</option><option>Raw - Good</option><option>Raw - Fair</option><option>PSA 10</option><option>PSA 9</option><option>PSA 8</option><option>Other graded</option></select></label>
+        <label>Notes<input id="notes" placeholder="Rookie, autograph, serial number…"></label>
+      </div>
+      <p class="tiny muted">Values are your estimates/manual entries. Verify prices against recent sold listings.</p>
+      <p id="formError" class="error"></p>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelCard">Cancel</button><button type="submit" class="primary" id="saveCard">Save card</button></div>
+      <button type="button" id="deleteCard" class="danger-link hidden">Delete this card</button>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog"><div class="dialog-content">
+    <div class="dialog-head"><div><p class="eyebrow">YOUR CARD</p><h2 id="detailName"></h2></div><button class="close" id="closeDetail">×</button></div>
+    <div id="detailPhotos" class="detail-photos"></div><div id="detailInfo" class="detail-info"></div>
+    <div class="dialog-actions"><button id="editDetail" class="primary">Edit card</button><button id="closeDetail2" class="secondary">Close</button></div>
+  </div></dialog>
+  <input id="importFile" type="file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
