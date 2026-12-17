@@ -1,6 +1,6 @@
 // Card Vault: private shared collection using Supabase.
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY_HERE";
+const SUPABASE_URL = "https://jdrertettatrqdltwpqd.supabase.com";
+const SUPABASE_ANON_KEY = "sb_publishable_WGbmHKG8pY3jfC1kWmG1jg_Qr7Y8bgZ";
 const BUCKET = "card-images";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
 let db = null, currentUser = null, cards = [], pendingFront = null, pendingBack = null, activeDetail = null;
